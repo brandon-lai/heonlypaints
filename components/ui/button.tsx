@@ -4,7 +4,7 @@
 // and the global :focus-visible outline instead of a translucent ring.
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-transparent bg-clip-padding font-semibold whitespace-nowrap select-none transition-[background-color,color,box-shadow,scale] duration-150 ease-out motion-safe:not-disabled:not-data-disabled:not-aria-[haspopup]:active:scale-[0.96] disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -23,7 +23,8 @@ const buttonVariants = cva(
         sm: "h-9 px-3.5 text-sm has-[>svg:first-child]:ps-3",
         lg: "h-12 px-6 text-base has-[>svg:first-child]:ps-[22px]",
         icon: "size-11",
-        "icon-sm": "size-9",
+        // 36px to sit inside the composer; the pseudo-element extends the hit area to 44px.
+        "icon-sm": "relative size-9 after:absolute after:-inset-[5px]",
       },
     },
     defaultVariants: {

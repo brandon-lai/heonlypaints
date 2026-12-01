@@ -250,7 +250,11 @@ bubble 5.1:1, wall text 12.9:1, wall muted text 6.0:1 under the spotlight, ink o
 4.6:1 on paper and the gallery ring (gilt-300) 8.6:1 on the wall. The composer edge
 (slate-400) is 2.6:1; the composer is identified by its placeholder, its send button and
 its lift, so the edge is decoration rather than the only boundary. Rendered pairs are
-re-measured with `contrast.mjs`; the lowest is recorded below after verification.
+re-measured with `contrast.mjs`.
+
+**Lowest rendered pair:** the placard's muted line (`#525f6d` on the label card `#f4f7fa`)
+at 6.07:1. Every route (chat, studio, share page, Salon, About, 404, report dialog) measures
+0 failing pairs at 1440 and 390.
 
 ## Copy
 
@@ -264,5 +268,12 @@ lines followed by a plain sentence saying what to do. US spelling throughout.
 - sloplint gate 20 (Hallmark stamp) does not apply outside hallmark.
 - sloplint gate 62 on `[data-starting-style]`/`[data-ending-style]`: Base UI adds those only
   while animating.
+- sloplint gate 19 bans en dashes in copy, so placard and About dates use the tombstone form
+  ("born Paris 1840, died Giverny 1926"). Archive records in `lib/archive.ts` keep museum
+  date ranges such as "1890–91" because that is how the lending museums title them.
+- The Send button is drawn at 36px to sit inside the composer; an `::after` extends its hit
+  area to 44px.
+- transitions-agent scores 100; its "hand-rolled modal" note refers to the shadcn/Base UI
+  alert dialog and is informational.
 - The room-dim transition (700ms) and the stroke reveal (about 3s, canvas-driven) are the
   page's authored moment and run longer than UI motion on purpose.

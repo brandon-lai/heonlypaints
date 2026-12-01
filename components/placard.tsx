@@ -23,7 +23,7 @@ export function Placard({ painting, titleAs: Title = "p", ref, className, ...res
       {...rest}
     >
       <p className="text-lg leading-snug font-bold">Claude Monet</p>
-      <p className="text-[13px] leading-5 text-placard-muted">French, 1840–1926</p>
+      <p className="text-[13px] leading-5 text-placard-muted">French, born Paris 1840, died Giverny 1926</p>
       <Title className="mt-3 text-xl leading-snug font-normal [overflow-wrap:anywhere]">
         <cite className="italic">{painting.title}</cite>, {painting.year}
       </Title>

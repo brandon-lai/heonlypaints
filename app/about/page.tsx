@@ -99,7 +99,7 @@ export default function AboutPage() {
           <Section title="Not affiliated with Anthropic">
             <p>
               {SITE_NAME} is a parody. It is not made by or connected to Anthropic, whose assistant is also called Claude. Claude
-              here is Claude Monet, 1840–1926. Set in Bodoni Moda, under the SIL Open Font License.
+              here is Claude Monet, the painter, born in Paris in 1840. Set in Bodoni Moda, under the SIL Open Font License.
             </p>
           </Section>
 

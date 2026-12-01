@@ -37,7 +37,7 @@ export function GalleryFooter() {
   return (
     <footer className="mx-auto w-full max-w-6xl px-4 pt-16 pb-10 sm:px-8">
       <p className="border-t pt-6 text-[13px] leading-5 text-muted-foreground">
-        Not affiliated with Anthropic. Claude here is Claude Monet, 1840–1926.
+        Not affiliated with Anthropic. Claude here is Claude Monet, the painter.
       </p>
     </footer>
   )

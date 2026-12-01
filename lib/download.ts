@@ -60,7 +60,7 @@ export async function downloadPainting(p: Input) {
   const f = (style: string, size: number) => `${style} ${size}px ${family}`
   const rows: Row[] = [
     { text: "Claude Monet", font: f("700", 26), color: HEX.labelInk, size: 26, leading: 34, gap: 0 },
-    { text: "French, 1840–1926", font: f("400", 20), color: HEX.labelMuted, size: 20, leading: 28, gap: 0 },
+    { text: "French, born Paris 1840, died Giverny 1926", font: f("400", 20), color: HEX.labelMuted, size: 20, leading: 28, gap: 0 },
   ]
   const titleFont = f("italic 400", 32)
   const yearText = `, ${p.year}`

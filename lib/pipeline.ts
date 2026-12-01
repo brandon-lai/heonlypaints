@@ -189,7 +189,8 @@ export async function* paint(raw: unknown, ctx: Context): AsyncGenerator<PaintEv
     return
   }
 
-  const placard = placardFor(scene, id)
+  // A relit archive canvas has none of the AI's motif in it, so its title can't name one.
+  const placard = placardFor(source.kind === "ai" ? scene : { ...scene, motif: "none" }, id)
   const record: PaintingRecord = {
     v: 1,
     id,

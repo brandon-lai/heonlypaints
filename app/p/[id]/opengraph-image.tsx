@@ -73,7 +73,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
           )}
           <div style={{ display: "flex", flexDirection: "column", marginTop: 40, fontFamily: "Bodoni", color: HEX.wallText }}>
             <div style={{ fontSize: 30, fontStyle: "italic", lineHeight: 1.2 }}>
-              {record.title}, {String(record.year)}
+              {`${record.title}, ${record.year}`}
             </div>
             <div style={{ marginTop: 10, fontSize: 22, fontWeight: 700, color: HEX.wallMuted }}>Claude Monet painted this instead.</div>
           </div>

@@ -13,7 +13,7 @@ export const size = OG_SIZE
 export const contentType = "image/png"
 
 const EASEL = (
-  <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke={HEX.ink} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+  <svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke={HEX.ink} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
     <path d="M12 2.5v2" />
     <rect x="5.5" y="4.5" width="13" height="9" rx="1" />
     <path d="M4 15h16" />

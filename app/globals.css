@@ -26,6 +26,10 @@
   --gilt-300: oklch(0.82 0.11 85);
   --gilt-600: oklch(0.55 0.105 85);
   --shade: oklch(0.12 0.02 250);
+  /* Primitives: light rims and dark falloff for the gallery's floating surfaces. */
+  --glint-8: oklch(0.99 0.003 250 / 0.08);
+  --umbra-60: oklch(0.06 0.02 250 / 0.6);
+  --shade-60: oklch(0.12 0.02 250 / 0.6);
 
   /* Semantic: the chat, in daylight. */
   --background: var(--slate-50);
@@ -61,6 +65,7 @@
   --easel: var(--slate-700);
   --canvas-ground: var(--slate-100);
   --selection: var(--slate-200);
+  --scrim: var(--shade-60);
 
   --radius: 3px;
   --radius-canvas: 1px;
@@ -119,8 +124,8 @@
   --link: var(--gilt-200);
   --wall-lit: var(--slate-750);
   --selection: var(--gilt-200);
-  --shadow-border: 0 0 0 1px oklch(0.99 0.003 250 / 0.08);
-  --shadow-float: 0 0 0 1px oklch(0.99 0.003 250 / 0.08), 0 24px 60px oklch(0.06 0.02 250 / 0.6);
+  --shadow-border: 0 0 0 1px var(--glint-8);
+  --shadow-float: 0 0 0 1px var(--glint-8), 0 24px 60px var(--umbra-60);
   color-scheme: dark;
 }
 
@@ -160,6 +165,7 @@
   --color-placard-rule: var(--placard-rule);
   --color-easel: var(--easel);
   --color-canvas-ground: var(--canvas-ground);
+  --color-scrim: var(--scrim);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
