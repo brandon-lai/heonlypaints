@@ -10,7 +10,8 @@ import { LIMIT_LINES, NAP_LINES, lineFor } from "./lines"
 import { displayVerdict, moderateDeterministic, salonEligible, sanitize, type DisplayVerdict } from "./moderate"
 import { placardFor } from "./prompt"
 import { relight } from "./relight"
-import { hash32, pick, randomScene, rng, sceneKey, validateScene, type Scene } from "./scene"
+import { describeScene, hash32, pick, randomScene, rng, sceneKey, validateScene, type Scene } from "./scene"
+import { DRYING } from "./constants"
 import { addToSalon, hasStorage, newId, savePainting, type PaintingRecord, type Source } from "./store"
 
 export type Painting = {
@@ -20,6 +21,8 @@ export type Painting = {
   h: number
   title: string
   year: string
+  /** Describes the canvas for people who can't see it. */
+  alt: string
   question: string | null
   line: string
   credit: string | null
@@ -34,9 +37,9 @@ export type PaintEvent =
   | { type: "done"; painting: Painting }
   | { type: "limited"; text: string; retryInMinutes: number }
   | { type: "napping"; text: string }
-  | { type: "error"; reason: "empty" | "too_long" }
+  | { type: "error"; reason: "empty" | "too_long" | "server" }
 
-export const DRYING = "The paint is drying. Ask again."
+export { DRYING }
 
 export function creditFor(canvas: ArchiveCanvas, relit: boolean) {
   return `${relit ? "Studio archive, relit for this question: after" : "From the studio archive:"} ${canvas.title}, ${canvas.date}. ${canvas.collection}. ${canvas.license}.`
@@ -175,11 +178,12 @@ export async function* paint(raw: unknown, ctx: Context): AsyncGenerator<PaintEv
         h: fallback.h,
         title: fallback.title,
         year: fallback.date,
+        alt: `${fallback.title}, ${fallback.date}, an oil painting by Claude Monet.`,
         question,
         line: DRYING,
         credit: creditFor(fallback, false),
         shareable: false,
-        notice: null,
+        notice: DRYING,
       },
     }
     return
@@ -228,6 +232,7 @@ export async function* paint(raw: unknown, ctx: Context): AsyncGenerator<PaintEv
       h: image.h,
       title: record.title,
       year: String(record.year),
+      alt: describeScene(scene),
       question,
       line,
       credit: archive ? creditFor(archive, true) : null,

@@ -43,8 +43,9 @@ export type PaintingRecord = {
   w: number
   h: number
   salon: boolean
-  /** Hashed device ids of people who reported it. Two hide the question. */
+  /** Hashed device ids of people who reported it. Two hide the question; three take the painting down. */
   reports: string[]
+  withdrawn?: boolean
 }
 
 export type SalonEntry = Pick<PaintingRecord, "id" | "question" | "title" | "year" | "w" | "h" | "createdAt">
@@ -145,21 +146,28 @@ export async function savePainting(record: PaintingRecord, jpeg: Buffer) {
 
 // Paintings never change except when reported, so a small per-instance cache
 // saves a read for the page, its OG image and the /img route in quick succession.
-const memo = globalThis as unknown as { __hopPaintings?: Map<string, { record: PaintingRecord; jpeg: Buffer }> }
+// Entries expire with the Blob cache (60s), so a report made on another instance shows up here soon after.
+type Loaded = { record: PaintingRecord; jpeg: Buffer }
+const memo = globalThis as unknown as { __hopPaintings?: Map<string, Loaded & { at: number }> }
 const cache = (memo.__hopPaintings ??= new Map())
+const MEMO_MS = 60_000
 
-export async function loadPainting(id: string, fresh = false) {
+export async function loadPainting(id: string, fresh = false): Promise<Loaded | null> {
   if (!ID_RE.test(id)) return null
-  if (!fresh && cache.has(id)) return cache.get(id)!
+  const hit = cache.get(id)
+  if (!fresh && hit && Date.now() - hit.at < MEMO_MS) return hit
   const d = driver()
   if (!d) return null
   const buf = await d.get(paintingPath(id), fresh)
   const out = buf ? unpack(buf) : null
-  if (out) {
-    cache.set(id, out)
-    if (cache.size > 64) cache.delete(cache.keys().next().value!)
-  }
+  if (out) remember(id, out)
   return out
+}
+
+function remember(id: string, loaded: Loaded) {
+  cache.delete(id)
+  cache.set(id, { ...loaded, at: Date.now() })
+  if (cache.size > 64) cache.delete(cache.keys().next().value!)
 }
 
 export async function readSalon(fresh = false): Promise<SalonEntry[]> {
@@ -212,7 +220,8 @@ export async function reportPainting(id: string, reporter: string) {
     record.question = null
     record.display = "unsafe"
   }
+  if (record.reports.length >= 3) record.withdrawn = true
   await d.put(paintingPath(id), pack(record, jpeg), "application/octet-stream")
-  cache.set(id, { record, jpeg })
+  remember(id, { record, jpeg })
   return { ok: true as const, changed: true }
 }

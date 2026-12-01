@@ -65,6 +65,25 @@ export const SUBJECT_LABEL: Record<Subject, string> = {
   snowy_village: "snowy village",
 }
 
+const PLURAL = new Set<Subject>(["water_lilies", "haystacks", "poplars", "sea_cliffs"])
+const TIME_PHRASE: Record<TimeOfDay, string> = {
+  dawn: "at dawn",
+  morning: "in the morning",
+  midday: "at midday",
+  afternoon: "in the afternoon",
+  golden_hour: "in low golden light",
+  dusk: "at dusk",
+  night: "at night",
+}
+const WEATHER_PHRASE: Record<Weather, string | null> = { clear: null, haze: "in haze", fog: "in fog", rain: "in rain", snow: "in snow", wind: "on a windy day" }
+
+/** Alt text for a painting of this scene. */
+export function describeScene(s: Scene) {
+  const subject = `${PLURAL.has(s.subject) ? "" : "a "}${SUBJECT_LABEL[s.subject]}`
+  const weather = s.subject === "foggy_bridge" && s.weather === "fog" ? null : s.subject === "snowy_village" && s.weather === "snow" ? null : WEATHER_PHRASE[s.weather]
+  return `An Impressionist oil painting of ${subject} ${TIME_PHRASE[s.time_of_day]}${weather ? `, ${weather}` : ""}.`
+}
+
 /** Snow outside winter reads as a mistake, so the season wins. */
 export function harmonize(scene: Scene): Scene {
   const s = { ...scene }

@@ -2,128 +2,243 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Tokens: DESIGN.md is the source; scripts/palette.ts generates the ramps. */
+:root {
+  /* Primitives: slate (hue 250) runs from the chat's paper to the gallery wall. */
+  --slate-25: oklch(0.99 0.003 250);
+  --slate-50: oklch(0.975 0.005 250);
+  --slate-100: oklch(0.948 0.007 250);
+  --slate-150: oklch(0.918 0.009 250);
+  --slate-200: oklch(0.875 0.012 250);
+  --slate-300: oklch(0.79 0.016 250);
+  --slate-400: oklch(0.69 0.02 250);
+  --slate-500: oklch(0.58 0.024 250);
+  --slate-600: oklch(0.48 0.027 250);
+  --slate-700: oklch(0.395 0.03 250);
+  --slate-750: oklch(0.345 0.031 250);
+  --slate-800: oklch(0.305 0.031 250);
+  --slate-850: oklch(0.27 0.03 250);
+  --slate-900: oklch(0.235 0.026 250);
+  --slate-950: oklch(0.19 0.02 250);
+  /* Primitives: gilt (hue 85), frame leaf. */
+  --gilt-100: oklch(0.95 0.035 85);
+  --gilt-200: oklch(0.89 0.075 85);
+  --gilt-300: oklch(0.82 0.11 85);
+  --gilt-600: oklch(0.55 0.105 85);
+  --shade: oklch(0.12 0.02 250);
+
+  /* Semantic: the chat, in daylight. */
+  --background: var(--slate-50);
+  --foreground: var(--slate-950);
+  --card: var(--slate-25);
+  --card-foreground: var(--slate-950);
+  --popover: var(--slate-25);
+  --popover-foreground: var(--slate-950);
+  --primary: var(--slate-900);
+  --primary-foreground: var(--slate-50);
+  --primary-hover: var(--slate-750);
+  --secondary: var(--slate-150);
+  --secondary-foreground: var(--slate-950);
+  --secondary-hover: var(--slate-200);
+  --muted: var(--slate-100);
+  --muted-foreground: var(--slate-600);
+  --accent: var(--slate-150);
+  --accent-foreground: var(--slate-950);
+  --destructive: var(--slate-950);
+  --border: var(--slate-200);
+  --input: var(--slate-400);
+  --ring: var(--gilt-600);
+  --link: var(--slate-950);
+
+  --composer: var(--slate-25);
+  --composer-edge: var(--slate-400);
+  --bubble: var(--slate-150);
+  --wall-lit: var(--slate-100);
+  --placard: var(--slate-50);
+  --placard-foreground: var(--slate-900);
+  --placard-muted: var(--slate-600);
+  --placard-rule: var(--slate-200);
+  --easel: var(--slate-700);
+  --canvas-ground: var(--slate-100);
+  --selection: var(--slate-200);
+
+  --radius: 3px;
+  --radius-canvas: 1px;
+  --radius-label: 2px;
+  --radius-bubble: 20px;
+  --radius-send: 18px;
+  /* Concentric: the 18px send button sits 8px inside the composer. */
+  --radius-composer: 26px;
+
+  --shadow-border: 0 0 0 1px oklch(0.19 0.02 250 / 0.06), 0 1px 2px -1px oklch(0.19 0.02 250 / 0.06), 0 2px 4px 0 oklch(0.19 0.02 250 / 0.04);
+  --shadow-composer: 0 0 0 1px var(--composer-edge), 0 2px 6px -2px oklch(0.19 0.02 250 / 0.1), 0 8px 24px -8px oklch(0.19 0.02 250 / 0.08);
+  --shadow-float: 0 20px 50px oklch(0.12 0.02 250 / 0.22), 0 5px 14px oklch(0.12 0.02 250 / 0.12);
+  /* A canvas hung under a light above it. */
+  --shadow-hang: 0 26px 40px -18px oklch(0.08 0.02 250 / 0.75), 0 6px 12px -4px oklch(0.08 0.02 250 / 0.5);
+  --shadow-label: 0 1px 0 oklch(0.08 0.02 250 / 0.55), 0 2px 6px -2px oklch(0.08 0.02 250 / 0.4);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 150ms;
+  --dur-hover: 150ms;
+  --dur-exit: 150ms;
+  --dur-slide: 200ms;
+  --dur-enter: 300ms;
+  /* The lights going down: the page's authored moment, slow on purpose. */
+  --dur-room: 700ms;
+
+  --font-system: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+
+  color-scheme: light;
+}
+
+/* The gallery, after dark. The home page flips its wrapper to this when the studio opens;
+   :has() carries it to <html> so the body, portals and toasts change with it. */
+[data-theme="gallery"],
+:root:has([data-theme="gallery"]) {
+  --background: var(--slate-850);
+  --foreground: var(--slate-100);
+  --card: var(--slate-800);
+  --card-foreground: var(--slate-100);
+  --popover: var(--slate-800);
+  --popover-foreground: var(--slate-100);
+  --primary: var(--gilt-300);
+  --primary-foreground: var(--slate-950);
+  --primary-hover: var(--gilt-200);
+  --secondary: var(--slate-750);
+  --secondary-foreground: var(--slate-100);
+  --secondary-hover: var(--slate-700);
+  --muted: var(--slate-800);
+  --muted-foreground: var(--slate-300);
+  --accent: var(--slate-750);
+  --accent-foreground: var(--slate-100);
+  --destructive: var(--slate-100);
+  --border: var(--slate-700);
+  --input: var(--slate-500);
+  --ring: var(--gilt-300);
+  --link: var(--gilt-200);
+  --wall-lit: var(--slate-750);
+  --selection: var(--gilt-200);
+  --shadow-border: 0 0 0 1px oklch(0.99 0.003 250 / 0.08);
+  --shadow-float: 0 0 0 1px oklch(0.99 0.003 250 / 0.08), 0 24px 60px oklch(0.06 0.02 250 / 0.6);
+  color-scheme: dark;
+}
 
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: var(--font-sans);
-    --color-sidebar-ring: var(--sidebar-ring);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar: var(--sidebar);
-    --color-chart-5: var(--chart-5);
-    --color-chart-4: var(--chart-4);
-    --color-chart-3: var(--chart-3);
-    --color-chart-2: var(--chart-2);
-    --color-chart-1: var(--chart-1);
-    --color-ring: var(--ring);
-    --color-input: var(--input);
-    --color-border: var(--border);
-    --color-destructive: var(--destructive);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-accent: var(--accent);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-muted: var(--muted);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-secondary: var(--secondary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-primary: var(--primary);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-popover: var(--popover);
-    --color-card-foreground: var(--card-foreground);
-    --color-card: var(--card);
-    --color-foreground: var(--foreground);
-    --color-background: var(--background);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
-}
+  --font-sans: var(--font-system);
+  --font-heading: var(--font-bodoni), "Didot", "Bodoni 72", serif;
+  --font-museum: var(--font-bodoni), "Didot", "Bodoni 72", serif;
 
-:root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
-}
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-link: var(--link);
+  --color-composer: var(--composer);
+  --color-composer-edge: var(--composer-edge);
+  --color-bubble: var(--bubble);
+  --color-wall-lit: var(--wall-lit);
+  --color-placard: var(--placard);
+  --color-placard-foreground: var(--placard-foreground);
+  --color-placard-muted: var(--placard-muted);
+  --color-placard-rule: var(--placard-rule);
+  --color-easel: var(--easel);
+  --color-canvas-ground: var(--canvas-ground);
 
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-canvas: var(--radius-canvas);
+  --radius-label: var(--radius-label);
+  --radius-bubble: var(--radius-bubble);
+  --radius-send: var(--radius-send);
+  --radius-composer: var(--radius-composer);
+
+  --shadow-border: var(--shadow-border);
+  --shadow-composer: var(--shadow-composer);
+  --shadow-float: var(--shadow-float);
+  --shadow-hang: var(--shadow-hang);
+  --shadow-label: var(--shadow-label);
+
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-    }
+    @apply border-border outline-ring;
+  }
+  html,
   body {
-    @apply bg-background text-foreground;
-    }
+    overflow-x: clip;
+  }
   html {
     @apply font-sans;
-    }
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--input) transparent;
+    scrollbar-width: thin;
+    background-color: var(--background);
+    transition: background-color var(--dur-room) var(--ease-in-out);
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    min-height: 100dvh;
+    caret-color: currentColor;
+    accent-color: var(--primary);
+    transition:
+      background-color var(--dur-room) var(--ease-in-out),
+      color var(--dur-room) var(--ease-in-out);
+  }
+  ::selection {
+    background-color: var(--selection);
+    color: var(--slate-950);
+  }
+  a {
+    color: var(--link);
+    text-decoration-line: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button,
+  a,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* A content image gets a hairline so pale skies don't bleed into pale labels. */
+@utility image-outline {
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
 }

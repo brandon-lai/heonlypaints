@@ -10,7 +10,9 @@ import {
  * never clear one raised here.
  */
 
-export const MAX_CHARS = 280
+import { MAX_CHARS, UNCARED_FOR } from "./constants"
+
+export { MAX_CHARS, UNCARED_FOR }
 
 const profanity = new RegExpMatcher({
   ...englishDataset.build(),
@@ -133,4 +135,3 @@ export function salonEligible(text: string, display: DisplayVerdict, aiChecked: 
   return true
 }
 
-export const UNCARED_FOR = "a question Monsieur Monet did not care for"

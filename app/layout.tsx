@@ -1,29 +1,37 @@
-import { Geist, Geist_Mono } from "next/font/google"
+import type { Metadata, Viewport } from "next"
+import { Bodoni_Moda } from "next/font/google"
 
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils";
+import { Toaster } from "@/components/ui/sonner"
+import { SITE_NAME } from "@/lib/constants"
+import { HEX } from "@/lib/design"
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'})
-
-const fontMono = Geist_Mono({
+const bodoni = Bodoni_Moda({
   subsets: ["latin"],
-  variable: "--font-mono",
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+  variable: "--font-bodoni",
+  display: "swap",
 })
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL
+export const metadata: Metadata = {
+  metadataBase: new URL(host ? `https://${host}` : "http://localhost:3000"),
+  title: { default: "Ask Claude anything", template: `%s · ${SITE_NAME}` },
+  description: "Ask Claude anything. Claude Monet will paint you something instead.",
+  applicationName: SITE_NAME,
+  openGraph: { siteName: SITE_NAME, type: "website", locale: "en_US" },
+  twitter: { card: "summary_large_image" },
+}
+
+export const viewport: Viewport = { themeColor: HEX.paper }
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", geist.variable)}
-    >
+    <html lang="en" className={bodoni.variable}>
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        {children}
+        <Toaster />
       </body>
     </html>
   )
