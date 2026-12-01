@@ -20,7 +20,7 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-11 px-5 text-[15px] has-[>svg:first-child]:ps-[18px]",
-        sm: "h-9 px-3.5 text-sm has-[>svg:first-child]:ps-3",
+        sm: "relative h-9 px-3.5 text-sm after:absolute after:-inset-y-[5px] after:inset-x-0 has-[>svg:first-child]:ps-3",
         lg: "h-12 px-6 text-base has-[>svg:first-child]:ps-[22px]",
         icon: "size-11",
         // 36px to sit inside the composer; the pseudo-element extends the hit area to 44px.

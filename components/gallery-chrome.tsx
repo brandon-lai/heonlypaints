@@ -1,7 +1,9 @@
 import Link from "next/link"
 
 import { EaselIcon } from "@/components/easel-icon"
+import { ThemeColor } from "@/components/theme-color"
 import { SITE_NAME } from "@/lib/constants"
+import { HEX } from "@/lib/design"
 
 const NAV = [
   { href: "/salon", label: "The Salon" },
@@ -14,6 +16,7 @@ const navLink =
 export function GalleryHeader({ current }: { current?: "/salon" | "/about" }) {
   return (
     <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-6 px-4 py-2 sm:px-8">
+      <ThemeColor color={HEX.wall} />
       <Link href="/" className="inline-flex min-h-11 items-center gap-2.5 font-museum text-lg text-foreground no-underline">
         <EaselIcon className="size-5 text-primary" />
         {SITE_NAME}

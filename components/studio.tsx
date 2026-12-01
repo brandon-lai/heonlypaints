@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 
 import { Placard } from "@/components/placard"
+import { ThemeColor } from "@/components/theme-color"
 import { DownloadButton, ShareButton } from "@/components/painting-buttons"
 import { Button } from "@/components/ui/button"
 import { DRYING } from "@/lib/constants"
+import { HEX } from "@/lib/design"
 import type { Painting } from "@/lib/pipeline"
 import { REDUCED_VARNISH_MS, Reveal, VARNISH_MS, type RevealPhase, type Spec } from "@/lib/reveal"
 import { cn } from "@/lib/utils"
@@ -141,9 +143,15 @@ export function Studio({ studio, reduced, onAskAgain }: { studio: StudioState; r
   const failed = studio.failed || imageFailed
   const revealed = phase === "done" && !failed && painting !== null
 
+  // A live region that arrives already holding text is often not announced, so
+  // it mounts empty and takes the first stage a beat later.
+  const [live, setLive] = useState(false)
   useEffect(() => {
     sectionRef.current?.focus({ preventScroll: true })
+    const t = setTimeout(() => setLive(true), 150)
+    return () => clearTimeout(t)
   }, [])
+
 
   useEffect(() => {
     if (!revealed) return
@@ -156,15 +164,16 @@ export function Studio({ studio, reduced, onAskAgain }: { studio: StudioState; r
   const status = failed ? DRYING : LABEL[phase]
 
   return (
-    <section
+    <main
       ref={sectionRef}
       tabIndex={-1}
       aria-labelledby="studio-title"
-      className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col items-center px-4 pt-[max(4rem,9dvh)] pb-16 outline-none [--canvas-h:min(56dvh,40rem)] motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 sm:px-8"
+      className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col items-center px-4 pt-[max(4rem,9dvh)] pb-16 outline-none [--canvas-h:min(56dvh,40rem)] animate-in duration-500 fade-in sm:px-8"
     >
-      <h2 id="studio-title" className="sr-only">
+      <ThemeColor color={HEX.wall} />
+      <h1 id="studio-title" className="sr-only">
         Monet’s studio
-      </h2>
+      </h1>
       <Easel aspect={aspect}>
         <RevealCanvas
           key={studio.key}
@@ -179,11 +188,11 @@ export function Studio({ studio, reduced, onAskAgain }: { studio: StudioState; r
 
       <div className="mt-6 flex w-full flex-col items-center gap-6">
         <p role="status" className={cn("min-h-6 text-center font-museum text-base text-muted-foreground", !failed && "italic", revealed && "sr-only")}>
-          {status}
+          {live ? status : ""}
         </p>
 
         {revealed && painting && (
-          <div className="flex w-full flex-col items-center gap-6 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300">
+          <div className="flex w-full flex-col items-center gap-6 animate-in duration-300 fade-in motion-safe:slide-in-from-bottom-2">
             <Placard ref={placardRef} painting={painting} tabIndex={-1} aria-label="Placard" role="group" className="outline-none" />
             {painting.notice && <p className="max-w-[22rem] text-center text-[15px] leading-6 text-muted-foreground">{painting.notice}</p>}
             <div className="flex flex-wrap justify-center gap-3">
@@ -197,11 +206,11 @@ export function Studio({ studio, reduced, onAskAgain }: { studio: StudioState; r
         )}
 
         {failed && (
-          <Button onClick={onAskAgain} className="motion-safe:animate-in motion-safe:fade-in">
+          <Button onClick={onAskAgain} className="animate-in fade-in">
             Ask again
           </Button>
         )}
       </div>
-    </section>
+    </main>
   )
 }

@@ -1,11 +1,14 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import Image from "next/image"
 import Link from "next/link"
 
 import { GalleryFooter, GalleryHeader } from "@/components/gallery-chrome"
 import { buttonVariants } from "@/components/ui/button"
 import { readSalon } from "@/lib/store"
+import { HEX } from "@/lib/design"
 
+
+export const viewport: Viewport = { themeColor: HEX.wall }
 export const revalidate = 60
 
 export const metadata: Metadata = {

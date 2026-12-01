@@ -46,7 +46,7 @@ export function ReportButton({ id }: { id: string }) {
 
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger render={<Button variant="ghost" size="sm" className="-ms-3.5 text-muted-foreground hover:text-foreground" />}>
+      <AlertDialogTrigger render={<Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground" />}>
         <Flag />
         Report
       </AlertDialogTrigger>

@@ -271,8 +271,9 @@ lines followed by a plain sentence saying what to do. US spelling throughout.
 - sloplint gate 19 bans en dashes in copy, so placard and About dates use the tombstone form
   ("born Paris 1840, died Giverny 1926"). Archive records in `lib/archive.ts` keep museum
   date ranges such as "1890–91" because that is how the lending museums title them.
-- The Send button is drawn at 36px to sit inside the composer; an `::after` extends its hit
-  area to 44px.
+- The Send button and the secondary `sm` buttons (Download, Report) are drawn at 36px so they
+  sit quietly under the primary row; an `::after` 5px past the padding box extends each hit
+  area to 44px (the 1px transparent border is why it is 5px, not 4px).
 - transitions-agent scores 100; its "hand-rolled modal" note refers to the shadcn/Base UI
   alert dialog and is informational.
 - The room-dim transition (700ms) and the stroke reveal (about 3s, canvas-driven) are the

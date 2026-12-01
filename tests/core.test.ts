@@ -238,3 +238,42 @@ describe("pipeline (archive mode)", () => {
     assert.deepEqual(await run("x".repeat(281), "ip4", "dev4"), [{ type: "error", reason: "too_long" }])
   })
 })
+
+describe("relight", () => {
+  async function meanLuminance(buf: Buffer) {
+    const { default: sharp } = await import("sharp")
+    const data = await sharp(buf).resize(160).greyscale().raw().toBuffer()
+    let sum = 0
+    for (const v of data) sum += v
+    return sum / data.length
+  }
+  const keys = ["garden-path", "cathedral", "japanese-bridge"]
+
+  // Renders came out a third darker than their source while every layer looked neutral on paper:
+  // libvips blends a translucent layer's premultiplied colour. The PRD asks for high-key light.
+  it("keeps daytime paintings as bright as the Monet they started from", async () => {
+    const { ARCHIVE } = await import("../lib/archive")
+    const { readArchive, relight } = await import("../lib/relight")
+    for (const key of keys) {
+      const canvas = ARCHIVE.find((c) => c.key === key)!
+      const source = await meanLuminance(await readArchive(canvas))
+      for (const time_of_day of ["morning", "midday", "afternoon"] as const) {
+        const scene = { ...randomScene(key), time_of_day, weather: "clear", season: "summer", palette: "greens_pinks" } as Scene
+        const ratio = (await meanLuminance((await relight(canvas, scene, key)).bytes)) / source
+        assert.ok(ratio > 0.95 && ratio < 1.12, `${key} at ${time_of_day}: ${ratio.toFixed(3)}`)
+      }
+    }
+  })
+
+  it("keeps night blue rather than black", async () => {
+    const { ARCHIVE } = await import("../lib/archive")
+    const { readArchive, relight } = await import("../lib/relight")
+    for (const key of keys) {
+      const canvas = ARCHIVE.find((c) => c.key === key)!
+      const source = await meanLuminance(await readArchive(canvas))
+      const scene = { ...randomScene(key), time_of_day: "night", weather: "clear", season: "summer", palette: "blues_violets" } as Scene
+      const ratio = (await meanLuminance((await relight(canvas, scene, key)).bytes)) / source
+      assert.ok(ratio > 0.55, `${key} at night: ${ratio.toFixed(3)}`)
+    }
+  })
+})

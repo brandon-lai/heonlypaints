@@ -22,11 +22,23 @@ export function ShareButton({ painting, variant = "default" }: { painting: Paint
   )
 }
 
-export function DownloadButton({ painting, variant = "secondary" }: { painting: Painting; variant?: Variant }) {
+export function DownloadButton({
+  painting,
+  variant = "secondary",
+  size,
+  className,
+}: {
+  painting: Painting
+  variant?: Variant
+  size?: "default" | "sm"
+  className?: string
+}) {
   const [busy, setBusy] = useState(false)
   return (
     <Button
       variant={variant}
+      size={size}
+      className={className}
       aria-busy={busy || undefined}
       disabled={busy}
       onClick={async () => {

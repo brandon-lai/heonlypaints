@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -12,8 +12,11 @@ import { buttonVariants } from "@/components/ui/button"
 import { SITE_NAME } from "@/lib/constants"
 import { toPainting } from "@/lib/painting"
 import { ID_RE, loadPainting } from "@/lib/store"
+import { HEX } from "@/lib/design"
 
 // Built on first visit, then served from cache. A report revalidates the page at once.
+
+export const viewport: Viewport = { themeColor: HEX.wall }
 export const revalidate = 86400
 export function generateStaticParams() {
   return []
@@ -91,9 +94,12 @@ export default async function PaintingPage({ params }: Props) {
               Ask Claude something
             </Link>
             <ShareButton painting={painting} variant="secondary" />
-            <DownloadButton painting={painting} variant="secondary" />
           </div>
-          <ReportButton id={found.record.id} />
+          {/* Quieter actions share one row; the negative margin lines their icons up with the placard. */}
+          <div className="-mt-2 -ms-3 flex flex-wrap items-center gap-1">
+            <DownloadButton painting={painting} variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground" />
+            <ReportButton id={found.record.id} />
+          </div>
         </div>
       </main>
       <GalleryFooter />

@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
@@ -6,7 +6,10 @@ import { GalleryFooter, GalleryHeader } from "@/components/gallery-chrome"
 import { buttonVariants } from "@/components/ui/button"
 import { ARCHIVE } from "@/lib/archive"
 import { SITE_NAME } from "@/lib/constants"
+import { HEX } from "@/lib/design"
 
+
+export const viewport: Viewport = { themeColor: HEX.wall }
 export const metadata: Metadata = {
   title: "About",
   description: `What ${SITE_NAME} is, where its paintings come from and what it keeps.`,

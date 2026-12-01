@@ -20,13 +20,14 @@ type Grade = { brightness: number; saturation: number; hue: number; wash?: [stri
 type Blend = "soft-light" | "multiply" | "screen" | "overlay"
 
 const TIME: Record<Scene["time_of_day"], Grade> = {
-  dawn: { brightness: 1.02, saturation: 0.95, hue: 0, wash: ["#f2b6c8", 0.32, "soft-light"] },
-  morning: { brightness: 1.04, saturation: 1, hue: 0, wash: ["#cfe3f0", 0.22, "soft-light"] },
-  midday: { brightness: 1.08, saturation: 0.95, hue: 0, wash: ["#fff4d8", 0.18, "soft-light"] },
-  afternoon: { brightness: 1.02, saturation: 1.05, hue: 0, wash: ["#f4d79a", 0.22, "soft-light"] },
-  golden_hour: { brightness: 0.98, saturation: 1.15, hue: -6, wash: ["#f0a24a", 0.42, "soft-light"] },
-  dusk: { brightness: 0.86, saturation: 0.95, hue: 0, wash: ["#6c5aa8", 0.45, "soft-light"] },
-  night: { brightness: 0.62, saturation: 0.85, hue: 0, wash: ["#2f4f9a", 0.55, "multiply"], lift: ["#a9b8e8", 0.08] },
+  dawn: { brightness: 0.98, saturation: 0.95, hue: 0, wash: ["#f2b6c8", 0.32, "soft-light"] },
+  morning: { brightness: 0.98, saturation: 1, hue: 0, wash: ["#cfe3f0", 0.22, "soft-light"] },
+  midday: { brightness: 0.98, saturation: 0.95, hue: 0, wash: ["#fff4d8", 0.18, "soft-light"] },
+  afternoon: { brightness: 0.97, saturation: 1.05, hue: 0, wash: ["#f4d79a", 0.22, "soft-light"] },
+  golden_hour: { brightness: 0.95, saturation: 1.15, hue: -6, wash: ["#f0a24a", 0.42, "soft-light"] },
+  dusk: { brightness: 0.9, saturation: 0.95, hue: 0, wash: ["#6c5aa8", 0.45, "soft-light"] },
+  // Monet's nocturnes stay high-key: blue, not black.
+  night: { brightness: 0.8, saturation: 0.85, hue: 0, wash: ["#2f4f9a", 0.4, "multiply"], lift: ["#a9b8e8", 0.12] },
 }
 const SEASON: Record<Scene["season"], Partial<Grade>> = {
   spring: { saturation: 1.04, hue: 4 },
@@ -41,6 +42,30 @@ const PALETTE: Record<Scene["palette"], [string, number]> = {
   grey_lavender: ["#b8aed0", 0.34],
 }
 
+// libvips applies soft-light, overlay and multiply to a translucent layer's
+// premultiplied colour, so a 55% grey overlay that should be neutral darkened
+// every painting by a fifth. Flattening each layer onto its blend's neutral
+// colour first is exact for these modes (each is linear in the top colour), and
+// leaves nothing translucent for libvips to get wrong.
+const NEUTRAL: Record<Blend | "over", string | null> = {
+  "soft-light": "#808080",
+  overlay: "#808080",
+  multiply: "#ffffff",
+  screen: "#000000",
+  over: null,
+}
+
+async function flattenLayers(layers: OverlayOptions[], w: number, h: number): Promise<OverlayOptions[]> {
+  return Promise.all(
+    layers.map(async (layer) => {
+      const background = NEUTRAL[(layer.blend ?? "over") as Blend | "over"]
+      if (!background) return layer
+      const data = await sharp(layer.input as Buffer).resize(w, h).flatten({ background }).raw().toBuffer()
+      return { input: data, raw: { width: w, height: h, channels: 3 }, blend: layer.blend } satisfies OverlayOptions
+    }),
+  )
+}
+
 function svg(w: number, h: number, body: string) {
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)
 }
@@ -51,7 +76,7 @@ function weatherLayers(scene: Scene, w: number, h: number, r: () => number): Ove
   if (scene.weather === "fog" || scene.weather === "haze") {
     const strong = scene.weather === "fog"
     out.push({
-      input: svg(w, h, `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d3e6" stop-opacity="${strong ? 0.62 : 0.3}"/><stop offset="0.7" stop-color="#cfc8de" stop-opacity="${strong ? 0.5 : 0.2}"/><stop offset="1" stop-color="#bdb6cf" stop-opacity="${strong ? 0.36 : 0.12}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/>`),
+      input: svg(w, h, `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d3e6" stop-opacity="${strong ? 0.44 : 0.2}"/><stop offset="0.7" stop-color="#cfc8de" stop-opacity="${strong ? 0.34 : 0.13}"/><stop offset="1" stop-color="#bdb6cf" stop-opacity="${strong ? 0.22 : 0.08}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/>`),
       blend: "screen",
     })
   }
@@ -70,9 +95,9 @@ function weatherLayers(scene: Scene, w: number, h: number, r: () => number): Ove
       const x = r() * w, y = r() * h, rx = 2.4 + r() * 4.2
       dabs += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${(rx * (0.45 + r() * 0.35)).toFixed(1)}" transform="rotate(${Math.round(r() * 180)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${r() < 0.7 ? "#f1eff7" : "#d9def0"}" fill-opacity="${(0.18 + r() * 0.3).toFixed(2)}"/>`
     }
-    const ground = `<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0.45" stop-color="#eef0f8" stop-opacity="0"/><stop offset="1" stop-color="#eef0f8" stop-opacity="0.42"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#s)"/>`
+    const ground = `<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0.45" stop-color="#eef0f8" stop-opacity="0"/><stop offset="1" stop-color="#eef0f8" stop-opacity="0.34"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#s)"/>`
     out.push(
-      { input: rect(w, h, "#e9edf8", 0.18), blend: "screen" },
+      { input: rect(w, h, "#e9edf8", 0.1), blend: "screen" },
       { input: svg(w, h, ground), blend: "screen" },
       { input: svg(w, h, `<defs><filter id="b"><feGaussianBlur stdDeviation="1.4"/></filter></defs><g filter="url(#b)">${dabs}</g>`) },
     )
@@ -134,6 +159,6 @@ export async function relight(canvas: ArchiveCanvas, scene: Scene, seed: string)
   if (scene.season === "winter") layers.push({ input: rect(w, h, "#9fb2d8", 0.22), blend: "soft-light" })
   layers.push(...weatherLayers(scene, w, h, r), ...surfaceLayers(w, h))
 
-  const bytes = await sharp(graded).resize(w, h).composite(layers).jpeg({ quality: 84, progressive: true, mozjpeg: true }).toBuffer()
+  const bytes = await sharp(graded).resize(w, h).composite(await flattenLayers(layers, w, h)).jpeg({ quality: 84, progressive: true, mozjpeg: true }).toBuffer()
   return { bytes, w, h }
 }

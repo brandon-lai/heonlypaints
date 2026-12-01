@@ -12,9 +12,10 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion"
 import { COUNTER_AT, DRYING, MAX_CHARS } from "@/lib/constants"
 import { readNdjson } from "@/lib/ndjson"
 import type { PaintEvent, Painting } from "@/lib/pipeline"
+import type { SalonEntry } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
-type Reply = { kind: "line" | "limited" | "napping" | "drying"; text: string; detail?: string }
+type Reply = { kind: "line" | "limited" | "napping" | "drying"; text: string; detail?: string; salon?: SalonEntry[] }
 type Turn = { id: number; question: string; reply: Reply | null; typed: boolean; painting: Painting | null }
 type Mode = "chat" | "leaving" | "studio"
 type State = { turns: Turn[]; mode: Mode; busy: boolean; returned: boolean; studio: StudioState | null }
@@ -176,6 +177,34 @@ function ReplyText({ turn, latest, reduced, onTyped }: { turn: Turn; latest: boo
     <div className="flex flex-col gap-1">
       <p>{latest && !turn.typed ? <TypedText text={reply.text} instant={reduced} onDone={() => onTyped(turn.id)} /> : reply.text}</p>
       {reply.detail && turn.typed && <p className="text-muted-foreground">{reply.detail}</p>}
+      {reply.kind === "napping" && turn.typed && <SalonGlimpse entries={reply.salon ?? []} />}
+    </div>
+  )
+}
+
+function SalonGlimpse({ entries }: { entries: SalonEntry[] }) {
+  return (
+    <div className="mt-3 flex flex-col items-start gap-3">
+      {entries.length > 0 && (
+        <ul className="flex flex-wrap gap-3">
+          {entries.map((entry) => (
+            <li key={entry.id}>
+              <Link href={`/p/${entry.id}`} className="block no-underline">
+                {/* eslint-disable-next-line @next/next/no-img-element -- small thumbnails of already-optimised JPEGs */}
+                <img
+                  src={`/img/${entry.id}`}
+                  alt={`${entry.title}, painted for “${entry.question}”`}
+                  width={entry.w}
+                  height={entry.h}
+                  loading="lazy"
+                  className="image-outline h-24 w-auto rounded-canvas shadow-border"
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Link href="/salon">Visit the Salon</Link>
     </div>
   )
 }
@@ -261,7 +290,7 @@ export function Home() {
           dispatch({ type: "reply", id, reply: { kind: "limited", text: ev.text, detail: retryIn(ev.retryInMinutes) } })
         } else if (ev.type === "napping") {
           finished = true
-          dispatch({ type: "reply", id, reply: { kind: "napping", text: ev.text, detail: "Today’s paint budget is spent. Come back tomorrow." } })
+          dispatch({ type: "reply", id, reply: { kind: "napping", text: ev.text, detail: "Today’s paint budget is spent. Come back tomorrow, or walk through the Salon while he sleeps.", salon: ev.salon } })
         } else if (ev.type === "error") break
       }
     } catch {
@@ -311,7 +340,7 @@ export function Home() {
       className={cn(
         "flex min-h-dvh flex-col transition-[opacity,translate] ease-out",
         mode === "leaving" && "-translate-y-4 opacity-0 motion-reduce:translate-y-0",
-        state.returned && "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300",
+        state.returned && "animate-in duration-300 fade-in motion-safe:slide-in-from-bottom-2",
       )}
       style={{ transitionDuration: `${LEAVE_MS}ms` }}
     >

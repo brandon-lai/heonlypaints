@@ -12,7 +12,7 @@ import { placardFor } from "./prompt"
 import { relight } from "./relight"
 import { describeScene, hash32, pick, randomScene, rng, sceneKey, validateScene, type Scene } from "./scene"
 import { DRYING } from "./constants"
-import { addToSalon, hasStorage, newId, savePainting, type PaintingRecord, type Source } from "./store"
+import { addToSalon, hasStorage, newId, readSalon, savePainting, type PaintingRecord, type SalonEntry, type Source } from "./store"
 
 export type Painting = {
   id: string | null
@@ -36,7 +36,7 @@ export type PaintEvent =
   | { type: "stage"; stage: "sketching" | "blocking" | "painting" | "varnishing" }
   | { type: "done"; painting: Painting }
   | { type: "limited"; text: string; retryInMinutes: number }
-  | { type: "napping"; text: string }
+  | { type: "napping"; text: string; salon: SalonEntry[] }
   | { type: "error"; reason: "empty" | "too_long" | "server" }
 
 export { DRYING }
@@ -80,7 +80,8 @@ export async function* paint(raw: unknown, ctx: Context): AsyncGenerator<PaintEv
   const limit = checkLimits(ctx.ipHash, ctx.deviceHash, useAI ? imageCost() + 3 * TEXT_COST_ESTIMATE : 0)
   if (!limit.ok) {
     if (limit.reason === "limited") yield { type: "limited", text: pick(LIMIT_LINES, rng(id)), retryInMinutes: limit.retryInMinutes }
-    else yield { type: "napping", text: pick(NAP_LINES, rng(id)) }
+    // The PRD's napping mode shows the gallery instead of a dead end.
+    else yield { type: "napping", text: pick(NAP_LINES, rng(id)), salon: (await readSalon().catch(() => [])).slice(0, 3) }
     return
   }
   noteAttempt(ctx.ipHash, ctx.deviceHash)
